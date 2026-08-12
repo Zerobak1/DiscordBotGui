@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discord Music Bot</title>
+<style>
+:root{--bg-primary:#0f0f12;--bg-secondary:#1a1b1e;--bg-tertiary:#232428;--accent:#5865f2;--accent-hover:#4752c4;--text-primary:#f2f3f5;--text-secondary:#949ba4;--text-muted:#6d6f78;--success:#3ba55c;--danger:#ed4245;--warning:#faa61a;--radius:12px;--shadow:0 8px 32px rgba(0,0,0,0.5);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;padding:24px;}
+.container{max-width:900px;margin:0 auto;}
+.header{text-align:center;margin-bottom:28px;}
+.header h1{font-size:1.9rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:12px;}
+.header p{color:var(--text-secondary);margin-top:6px;font-size:0.95rem;}
+.card{background:var(--bg-secondary);border-radius:var(--radius);padding:22px;margin-bottom:18px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,0.04);}
+.card-title{font-size:0.8rem;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:16px;font-weight:700;}
+.input-group{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.input-field{flex:1;min-width:180px;background:var(--bg-tertiary);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 15px;color:var(--text-primary);font-size:0.95rem;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.input-field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(88,101,242,0.15);}
+.input-field::placeholder{color:var(--text-muted);}
+.select-field{flex:1;min-width:180px;background:var(--bg-tertiary);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 15px;color:var(--text-primary);font-size:0.95rem;outline:none;cursor:pointer;}
+.select-field:focus{border-color:var(--accent);}
+.select-field option{background:var(--bg-tertiary);color:var(--text-primary);}
+.btn{border:none;border-radius:10px;padding:11px 20px;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;gap:7px;color:white;user-select:none;}
+.btn:active{transform:scale(0.96);}
+.btn-primary{background:var(--accent);}.btn-primary:hover{background:var(--accent-hover);}
+.btn-success{background:var(--success);}.btn-success:hover{filter:brightness(1.12);}
+.btn-danger{background:var(--danger);}.btn-danger:hover{filter:brightness(1.12);}
+.btn-warning{background:var(--warning);color:#1a1b1e;}.btn-warning:hover{filter:brightness(1.12);}
+.btn-secondary{background:var(--bg-tertiary);border:1px solid rgba(255,255,255,0.08);color:var(--text-secondary);}
+.btn-secondary:hover{background:rgba(255,255,255,0.06);color:var(--text-primary);}
+.btn-sm{padding:7px 13px;font-size:0.8rem;}
+.btn:disabled{opacity:0.5;cursor:not-allowed;}
+.status-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:20px;font-size:0.78rem;font-weight:700;background:rgba(88,101,242,0.12);color:var(--accent);}
+.status-badge.connected{background:rgba(59,165,92,0.12);color:var(--success);}
+.status-badge.disconnected{background:rgba(237,66,69,0.12);color:var(--danger);}
+.status-dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+.now-playing{display:flex;gap:16px;align-items:center;background:var(--bg-tertiary);border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.04);}
+.np-art{width:60px;height:60px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7289da);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;}
+.np-info{flex:1;min-width:0;}
+.np-title{font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.np-url{font-size:0.82rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;}
+.np-status{font-size:0.75rem;color:var(--text-muted);margin-top:4px;}
+.controls-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.queue-list{display:flex;flex-direction:column;gap:7px;max-height:360px;overflow-y:auto;padding-right:4px;}
+.queue-list::-webkit-scrollbar{width:5px;}
+.queue-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px;}
+.queue-item{display:flex;align-items:center;gap:12px;background:var(--bg-tertiary);border-radius:10px;padding:11px 14px;border:1px solid rgba(255,255,255,0.04);transition:all 0.2s;cursor:grab;}
+.queue-item.dragging{opacity:0.45;border-color:var(--accent);}
+.queue-item:hover{background:rgba(255,255,255,0.03);}
+.q-num{width:24px;text-align:center;font-size:0.82rem;font-weight:800;color:var(--text-muted);flex-shrink:0;}
+.q-info{flex:1;min-width:0;}
+.q-title{font-size:0.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.q-url{font-size:0.76rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.q-actions{display:flex;gap:5px;flex-shrink:0;}
+.icon-btn{width:30px;height:30px;border-radius:7px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:0.85rem;}
+.icon-btn:hover{background:rgba(255,255,255,0.06);color:var(--text-primary);}
+.icon-btn.danger:hover{background:rgba(237,66,69,0.15);color:var(--danger);}
+.queue-empty{text-align:center;padding:36px;color:var(--text-muted);font-size:0.92rem;}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--bg-secondary);border:1px solid rgba(255,255,255,0.08);padding:14px 20px;border-radius:12px;box-shadow:var(--shadow);transform:translateY(90px);opacity:0;transition:all 0.35s;z-index:100;font-size:0.92rem;max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:3px solid var(--success);}
+.toast.error{border-left:3px solid var(--danger);}
+.toast.info{border-left:3px solid var(--accent);}
+.section-divider{height:1px;background:rgba(255,255,255,0.06);margin:16px 0;}
+.flex-between{display:flex;justify-content:space-between;align-items:center;}
+.queue-header-actions{display:flex;gap:10px;align-items:center;}
+.server-info{font-size:0.75rem;color:var(--text-muted);text-align:center;margin-top:8px;}
+.channel-select-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+.channel-select-row .input-field{min-width:140px;}
+.channel-select-row .select-field{min-width:220px;}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header"><h1>🎵 Discord Music Bot</h1><p>Панель управления музыкальным ботом</p></div>
+
+<div class="card">
+<div class="card-title">🔌 Подключение к каналу</div>
+<div class="channel-select-row">
+<input type="text" id="guildId" class="input-field" placeholder="ID сервера" value="914184770571886624">
+<button class="btn btn-secondary" onclick="fetchChannels()">🔍 Найти каналы</button>
+<select id="channelSelect" class="select-field" onchange="onChannelSelect()">
+<option value="">— Выберите голосовой канал —</option>
+</select>
+</div>
+<div class="input-group" style="margin-bottom:14px;">
+<input type="text" id="channelId" class="input-field" placeholder="ID канала (например: 1395107607072604302)">
+<button class="btn btn-success" id="btnConnect" onclick="connectChannel()">▶ Подключиться</button>
+<button class="btn btn-danger" id="btnDisconnect" onclick="disconnectChannel()">⏹ Отключиться</button>
+</div>
+<div class="status-badge disconnected" id="connStatus"><span class="status-dot"></span><span id="connText">Не подключено</span></div>
+</div>
+
+<div class="card"><div class="card-title">▶️ Воспроизведение</div>
+<div class="now-playing" id="nowPlaying"><div class="np-art">🎶</div><div class="np-info">
+<div class="np-title" id="npTitle">Ничего не воспроизводится</div>
+<div class="np-url" id="npUrl">—</div>
+<div class="np-status" id="npStatus"></div>
+</div></div>
+<div class="controls-row">
+<button class="btn btn-warning" id="btnPause" onclick="pauseTrack()">⏸ Пауза</button>
+<button class="btn btn-success" id="btnResume" onclick="resumeTrack()">▶ Продолжить</button>
+<button class="btn btn-danger" id="btnStop" onclick="stopTrack()">⏹ Остановить</button>
+<button class="btn btn-secondary" id="btnCopy" onclick="copyCurrentUrl()">📋 Скопировать ссылку</button>
+</div>
+<div class="section-divider"></div>
+<div class="input-group">
+<input type="text" id="trackUrl" class="input-field" placeholder="Вставьте ссылку (YouTube, SoundCloud и т.д.)">
+<button class="btn btn-primary" onclick="addToQueue()">➕ Добавить в очередь</button>
+</div></div>
+
+<div class="card"><div class="flex-between"><div class="card-title">📋 Очередь воспроизведения</div>
+<div class="queue-header-actions"><span id="queueCount" style="font-size:0.82rem;color:var(--text-muted);">0 треков</span>
+<button class="btn btn-danger btn-sm" onclick="clearQueue()">🗑 Очистить</button></div></div>
+<div class="queue-list" id="queueList"><div class="queue-empty">Очередь пуста. Добавьте трек выше ↑</div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+let dragSrcIndex=null,lastStatus={};
+function showToast(msg,type='info'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+type;setTimeout(()=>t.classList.remove('show'),2800);}
+async function apiPost(endpoint,body={}){try{const r=await fetch('/api'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return await r.json();}catch(e){showToast('Ошибка сети: '+e.message,'error');return{success:false};}}
+async function apiGet(endpoint){try{const r=await fetch('/api'+endpoint);return await r.json();}catch(e){showToast('Ошибка сети: '+e.message,'error');return{success:false};}}
+
+async function fetchChannels(){
+  const gid=document.getElementById('guildId').value.trim()||'914184770571886624';
+  const sel=document.getElementById('channelSelect');
+  sel.innerHTML='<option>⏳ Загрузка...</option>';
+  const data=await apiGet('/channels?guild_id='+encodeURIComponent(gid));
+  if(data.success&&data.channels){
+    sel.innerHTML='<option value="">— Выберите голосовой канал —</option>';
+    data.channels.forEach(ch=>{
+      const opt=document.createElement('option');
+      opt.value=ch.id;
+      opt.textContent='🔊 '+ch.name+' (ID: '+ch.id+')';
+      sel.appendChild(opt);
+    });
+    showToast('✅ Найдено '+data.channels.length+' каналов','success');
+  }else{
+    sel.innerHTML='<option value="">❌ Каналы не найдены</option>';
+    showToast('❌ Не удалось получить каналы','error');
+  }
+}
+function onChannelSelect(){
+  const sel=document.getElementById('channelSelect');
+  const id=sel.value;
+  if(id)document.getElementById('channelId').value=id;
+}
+
+async function connectChannel(){const id=document.getElementById('channelId').value.trim();if(!id)return showToast('Введите ID канала','error');const res=await apiPost('/connect',{channel_id:id});showToast(res.success?'✅ Подключено!':'❌ Ошибка подключения',res.success?'success':'error');}
+async function disconnectChannel(){const res=await apiPost('/disconnect');showToast(res.success?'✅ Отключено':'❌ Не подключено',res.success?'info':'error');}
+async function pauseTrack(){const res=await apiPost('/pause');showToast(res.success?'⏸ Пауза':'Нечего ставить на паузу',res.success?'info':'error');}
+async function resumeTrack(){const res=await apiPost('/resume');showToast(res.success?'▶ Продолжено':'Нечего возобновлять',res.success?'success':'error');}
+async function stopTrack(){const res=await apiPost('/stop');showToast(res.success?'⏹ Остановлено':'Нечего останавливать',res.success?'error':'error');}
+async function copyCurrentUrl(){const url=document.getElementById('npUrl').textContent;if(!url||url==='—')return showToast('Нет текущего трека','error');await navigator.clipboard.writeText(url);showToast('📋 Ссылка скопирована!','success');}
+async function addToQueue(){const input=document.getElementById('trackUrl');const url=input.value.trim();if(!url)return showToast('Вставьте ссылку','error');const res=await apiPost('/play',{url});if(res.success){input.value='';showToast('🎵 Добавлено в очередь','success');}else showToast('❌ Не удалось добавить','error');}
+async function removeFromQueue(index){const res=await apiPost('/queue/remove',{index});if(res.success)showToast('🗑 Удалено','info');}
+async function clearQueue(){const res=await apiPost('/queue/clear');if(res.success)showToast('🗑 Очередь очищена','error');}
+async function moveQueueItem(from,to){await apiPost('/queue/reorder',{from,to});}
+function moveUp(i){if(i>0)moveQueueItem(i,i-1);}
+function moveDown(i){if(i<document.querySelectorAll('.queue-item').length-1)moveQueueItem(i,i+1);}
+function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function renderQueue(queue){const list=document.getElementById('queueList');const countEl=document.getElementById('queueCount');const n=queue.length;const suffix=n%10===1&&n%100!==11?'':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'а':'ов';countEl.textContent=n+' трек'+suffix;if(!n){list.innerHTML='<div class="queue-empty">Очередь пуста. Добавьте трек выше ↑</div>';return;}list.innerHTML='';queue.forEach((track,i)=>{const el=document.createElement('div');el.className='queue-item';el.draggable=true;el.dataset.index=i;el.innerHTML='<div class="q-num">'+(i+1)+'</div><div class="q-info"><div class="q-title">'+escapeHtml(track.title||'Без названия')+'</div><div class="q-url">'+escapeHtml(track.url||'')+'</div></div><div class="q-actions"><button class="icon-btn" title="Вверх" onclick="moveUp('+i+')">↑</button><button class="icon-btn" title="Вниз" onclick="moveDown('+i+')">↓</button><button class="icon-btn danger" title="Удалить" onclick="removeFromQueue('+i+')">✕</button></div>';el.addEventListener('dragstart',e=>{dragSrcIndex=i;el.classList.add('dragging');e.dataTransfer.effectAllowed='move';});el.addEventListener('dragend',()=>{el.classList.remove('dragging');dragSrcIndex=null;});el.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';});el.addEventListener('drop',e=>{e.preventDefault();if(dragSrcIndex!==null&&dragSrcIndex!==i)moveQueueItem(dragSrcIndex,i);});list.appendChild(el);});}
+function updateUI(s){lastStatus=s;const badge=document.getElementById('connStatus');const connText=document.getElementById('connText');if(s.connected){badge.className='status-badge connected';connText.textContent='Подключено: '+(s.channel_name||s.channel_id);}else{badge.className='status-badge disconnected';connText.textContent='Не подключено';}const npTitle=document.getElementById('npTitle');const npUrl=document.getElementById('npUrl');const npStatus=document.getElementById('npStatus');if(s.current_track){npTitle.textContent=s.current_track.title||'Без названия';npUrl.textContent=s.current_track.url||'';}else{npTitle.textContent='Ничего не воспроизводится';npUrl.textContent='—';}let statusText='';if(s.playing&&s.paused)statusText='⏸ На паузе';else if(s.playing)statusText='▶ Воспроизводится';npStatus.textContent=statusText;renderQueue(s.queue||[]);document.getElementById('btnPause').disabled=!(s.playing&&!s.paused);document.getElementById('btnResume').disabled=!(s.playing&&s.paused);document.getElementById('btnStop').disabled=!s.playing;document.getElementById('btnCopy').disabled=!s.current_track;}
+async function pollStatus(){try{const r=await fetch('/api/status');const s=await r.json();updateUI(s);}catch(e){console.log('poll error',e);}}
+setInterval(pollStatus,1500);pollStatus();
+document.getElementById('trackUrl').addEventListener('keydown',e=>{if(e.key==='Enter')addToQueue();});
+document.getElementById('channelId').addEventListener('keydown',e=>{if(e.key==='Enter')connectChannel();});
+</script>
+</body>
+</html>
